@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Darts Scorer</title>
+    <meta
+      name="description"
+      content="Mobile-first darts scoring with total and dart-by-dart entry plus checkout hints."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="game-page">
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+    <main class="app-shell game-shell">
+      <header class="hero game-hero">
+        <div>
+          <p class="eyebrow">Pocket Scoreboard</p>
+          <h1>Darts Scorer</h1>
+          <p class="sub">Double-out rules active.</p>
+        </div>
+        <a class="ghost link-btn" href="index.html">Back to Setup</a>
+      </header>
+
+      <section class="scoreboard" id="scoreboard" aria-live="polite"></section>
+
+      <section class="checkout" aria-labelledby="checkoutTitle">
+        <div class="checkout-head">
+          <h2 id="checkoutTitle">Checkout Guide</h2>
+          <p class="checkout-live" id="checkoutLiveText">Waiting for score input</p>
+        </div>
+        <ul class="checkout-routes" id="checkoutRoutesList" aria-live="polite"></ul>
+        <p class="checkout-note" id="checkoutNoteText">Add darts or a total to see live routes.</p>
+      </section>
+
+      <section class="entry" aria-labelledby="entry-title">
+        <div class="entry-head">
+          <h2 id="entry-title">Enter Score</h2>
+          <button class="ghost" id="undoBtn" disabled>Undo</button>
+        </div>
+
+        <p class="active-player" id="activePlayerText">TURN NOW · Player 1 to throw</p>
+
+        <div class="mode-switch" id="modeSwitch">
+          <button class="mode active" data-mode="total">Total</button>
+          <button class="mode" data-mode="dart">Darts</button>
+        </div>
+
+        <div class="turn-display">
+          <div class="turn-main">
+            <div class="turn-value" id="turnValue">0</div>
+            <p class="turn-remaining" id="turnRemainingText">Left 0</p>
+          </div>
+          <p class="turn-meta" id="turnMetaText" hidden></p>
+        </div>
+
+        <div id="totalEntryPanel">
+          <div class="keypad" id="totalKeypad">
+            <button data-key="1">1</button>
+            <button data-key="2">2</button>
+            <button data-key="3">3</button>
+            <button data-key="4">4</button>
+            <button data-key="5">5</button>
+            <button data-key="6">6</button>
+            <button data-key="7">7</button>
+            <button data-key="8">8</button>
+            <button data-key="9">9</button>
+            <button data-key="clear" class="muted">C</button>
+            <button data-key="0">0</button>
+            <button data-key="back" class="muted">⌫</button>
+          </div>
+
+          <label class="inline-check" id="finishCheckWrap" hidden>
+            <input type="checkbox" id="finishDoubleCheck" />
+            Last dart was double or bull
+          </label>
+        </div>
+
+        <div id="dartEntryPanel" hidden>
+          <div class="dart-compose">
+            <p class="dart-label">Current dart:</p>
+            <div class="dart-preview" id="dartPreview">S20</div>
+
+            <div class="multi-buttons" id="multiplierButtons">
+              <button data-mult="1" class="mult active">Single</button>
+              <button data-mult="2" class="mult">Double</button>
+              <button data-mult="3" class="mult">Triple</button>
+            </div>
+
+            <div class="segment-grid" id="segmentGrid">
+              <button data-segment="1">1</button>
+              <button data-segment="2">2</button>
+              <button data-segment="3">3</button>
+              <button data-segment="4">4</button>
+              <button data-segment="5">5</button>
+              <button data-segment="6">6</button>
+              <button data-segment="7">7</button>
+              <button data-segment="8">8</button>
+              <button data-segment="9">9</button>
+              <button data-segment="10">10</button>
+              <button data-segment="11">11</button>
+              <button data-segment="12">12</button>
+              <button data-segment="13">13</button>
+              <button data-segment="14">14</button>
+              <button data-segment="15">15</button>
+              <button data-segment="16">16</button>
+              <button data-segment="17">17</button>
+              <button data-segment="18">18</button>
+              <button data-segment="19">19</button>
+              <button data-segment="20" class="segment active">20</button>
+              <button data-segment="outer">Outer</button>
+              <button data-segment="bull">Bull</button>
+            </div>
+
+          </div>
+        </div>
+
+        <button class="primary submit" id="submitTurnBtn">Submit Turn</button>
+        <button class="ghost submit" id="nextLegBtn" hidden>Start Next Leg</button>
+        <p class="feedback" id="feedbackText" role="status"></p>
+      </section>
+
+      <section class="history" aria-labelledby="history-title">
+        <h2 id="history-title">Recent Turns</h2>
+        <ul id="historyList"></ul>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>

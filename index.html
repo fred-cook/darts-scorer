@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Darts Scorer Setup</title>
+    <meta
+      name="description"
+      content="Configure a two-player darts match with mobile-first controls."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+    <main class="app-shell setup-shell">
+      <header class="hero">
+        <p class="eyebrow">Pocket Scoreboard</p>
+        <h1>Set Up Match</h1>
+        <p class="sub">Two players, X01, double-out finish.</p>
+      </header>
+
+      <section class="setup-panel setup-static" aria-labelledby="setup-title">
+        <h2 id="setup-title">Match Details</h2>
+
+        <label>
+          Player 1
+          <input id="player1Input" maxlength="18" value="Player 1" />
+        </label>
+
+        <label>
+          Player 2
+          <input id="player2Input" maxlength="18" value="Player 2" />
+        </label>
+
+        <div class="starter-picker" aria-label="Choose first thrower">
+          <p>First thrower (tap name):</p>
+          <div class="starter-buttons" id="starterButtons">
+            <button type="button" class="starter-btn active" id="starterP1Btn" data-player-index="0">
+              Player 1
+            </button>
+            <button type="button" class="starter-btn" id="starterP2Btn" data-player-index="1">
+              Player 2
+            </button>
+          </div>
+        </div>
+
+        <label>
+          Starting score
+          <select id="startScoreSelect">
+            <option value="301">301</option>
+            <option value="501" selected>501</option>
+            <option value="701">701</option>
+          </select>
+        </label>
+
+        <p class="rules-note">Win condition: exact finish on a double, including bull (50).</p>
+
+        <button class="primary" id="startMatchBtn">Start Match</button>
+        <button class="ghost" id="resumeMatchBtn" hidden>Resume Current Match</button>
+      </section>
+    </main>
+
+    <script src="setup.js"></script>
+  </body>
+</html>
