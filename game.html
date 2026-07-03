@@ -14,22 +14,13 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20260619-2" />
   </head>
   <body class="game-page">
     <div class="bg-orb orb-1" aria-hidden="true"></div>
     <div class="bg-orb orb-2" aria-hidden="true"></div>
 
     <main class="app-shell game-shell">
-      <header class="hero game-hero">
-        <div>
-          <p class="eyebrow">Pocket Scoreboard</p>
-          <h1>Darts Scorer</h1>
-          <p class="sub">Double-out rules active.</p>
-        </div>
-        <a class="ghost link-btn" href="index.html">Back to Setup</a>
-      </header>
-
       <section class="scoreboard" id="scoreboard" aria-live="polite"></section>
 
       <section class="checkout" aria-labelledby="checkoutTitle">
@@ -131,7 +122,12 @@
       <section class="history" aria-labelledby="history-title">
         <h2 id="history-title">Recent Turns</h2>
         <ul id="historyList"></ul>
+        <a class="ghost link-btn history-back" href="index.html">Back to Setup</a>
       </section>
+
+      <a class="ghost link-btn quick-setup-link" href="index.html" aria-label="Back to setup">
+        Setup
+      </a>
     </main>
 
     <script src="game.js"></script>

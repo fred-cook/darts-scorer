@@ -217,14 +217,16 @@ function renderCheckoutPanel(liveText, routes = [], noteText = "") {
   els.checkoutLiveText.textContent = liveText;
   els.checkoutNoteText.textContent = noteText;
 
-  if (!routes.length) {
-    els.checkoutRoutesList.innerHTML = "";
-    return;
-  }
+  const fixedRouteSlots = [0, 1, 2].map((index) => {
+    const route = routes[index];
+    if (route) {
+      return `<li><span>Path ${index + 1}</span><strong>${route}</strong></li>`;
+    }
 
-  els.checkoutRoutesList.innerHTML = routes
-    .map((route, index) => `<li><span>Path ${index + 1}</span><strong>${route}</strong></li>`)
-    .join("");
+    return `<li class="route-empty"><span>Path ${index + 1}</span><strong>--</strong></li>`;
+  });
+
+  els.checkoutRoutesList.innerHTML = fixedRouteSlots.join("");
 }
 
 function getPendingTurnScore() {
@@ -502,6 +504,12 @@ function resetTurnEntry() {
   updateDartTurnDisplay();
 }
 
+function updateUndoButtonState() {
+  const hasPendingDartEdits = mode === "dart" && currentDarts.length > 0;
+  els.undoBtn.disabled = !hasPendingDartEdits && state.history.length === 0;
+  els.undoBtn.textContent = hasPendingDartEdits ? "Undo Dart" : "Undo";
+}
+
 function submitTurn() {
   clearFeedback();
 
@@ -575,6 +583,14 @@ function submitTurn() {
 }
 
 function undoTurn() {
+  if (mode === "dart" && currentDarts.length > 0) {
+    currentDarts.pop();
+    updateDartTurnDisplay();
+    updateUndoButtonState();
+    clearFeedback();
+    return;
+  }
+
   const last = state.history.pop();
   if (!last) return;
 
@@ -668,6 +684,7 @@ function addDart() {
 
   currentDarts.push({ segment: dartSegment, multiplier: dartMultiplier, value, label, isDouble });
   updateDartTurnDisplay();
+  updateUndoButtonState();
   clearFeedback();
 }
 
@@ -679,7 +696,7 @@ function renderAll() {
   renderActivePlayerText();
   renderMode();
 
-  els.undoBtn.disabled = state.history.length === 0;
+  updateUndoButtonState();
   els.submitTurnBtn.disabled = state.over;
   els.nextLegBtn.hidden = !state.over;
   writeState(state);
@@ -697,6 +714,7 @@ els.modeSwitch.addEventListener("click", (event) => {
   } else {
     updateDartTurnDisplay();
   }
+  updateUndoButtonState();
 });
 
 els.totalKeypad.addEventListener("click", (event) => {
