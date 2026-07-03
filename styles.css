@@ -15,12 +15,21 @@
 
 * {
   box-sizing: border-box;
+  min-width: 0;
 }
 
 html,
 body {
   margin: 0;
   min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -35,8 +44,9 @@ body {
 }
 
 .game-page {
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior-x: none;
 }
 
 .bg-orb {
@@ -73,7 +83,12 @@ body {
   z-index: 1;
   padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   max-width: 560px;
+  width: 100%;
   margin: 0 auto;
+}
+
+.game-shell > section {
+  max-width: 100%;
 }
 
 .setup-shell {
@@ -513,6 +528,7 @@ select:focus-visible {
   padding: 8px;
   transition: transform 150ms ease, border-color 150ms ease;
   cursor: pointer;
+  min-width: 0;
 }
 
 .player-card.active {
@@ -529,11 +545,17 @@ select:focus-visible {
 .player-name {
   font-size: 0.95rem;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .player-status {
   color: #755f48;
   font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .turn-flag {
@@ -589,6 +611,7 @@ select:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
 }
 
 .entry h2 {
@@ -665,7 +688,7 @@ select:focus-visible {
 .turn-remaining {
   margin: 0;
   padding: 6px 11px;
-  min-width: 96px;
+  min-width: clamp(72px, 24vw, 96px);
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -677,6 +700,13 @@ select:focus-visible {
   font-weight: 800;
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.mode-switch > button,
+.multi-buttons > button,
+.segment-grid > button,
+.keypad > button {
+  min-width: 0;
 }
 
 .turn-meta {
@@ -1006,7 +1036,7 @@ select:focus-visible {
 
 @media (max-width: 430px) {
   .app-shell {
-    padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));
+    padding: max(4px, env(safe-area-inset-top)) 4px max(4px, env(safe-area-inset-bottom));
   }
 
   .game-shell {
@@ -1428,5 +1458,37 @@ select:focus-visible {
   .feedback {
     margin-top: 4px;
     font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .app-shell {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .scoreboard {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .turn-main {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .turn-remaining {
+    min-width: 0;
+    width: max-content;
+  }
+
+  .checkout-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .checkout-live {
+    max-width: 100%;
   }
 }
