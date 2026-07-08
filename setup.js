@@ -1,4 +1,6 @@
 const STORAGE_KEY = "dartsMatchState";
+const DEFAULT_PLAYER_NAMES = ["Player 1", "Player 2"];
+const NAME_MAX_LENGTH = 18;
 
 const els = {
   player1Input: document.getElementById("player1Input"),
@@ -12,6 +14,17 @@ const els = {
 };
 
 let selectedStarter = 0;
+
+function sanitiseName(value, fallback) {
+  return (value || "").trim().slice(0, NAME_MAX_LENGTH) || fallback;
+}
+
+function getPlayerNamesFromInputs() {
+  return [
+    sanitiseName(els.player1Input.value, DEFAULT_PLAYER_NAMES[0]),
+    sanitiseName(els.player2Input.value, DEFAULT_PLAYER_NAMES[1]),
+  ];
+}
 
 function readState() {
   try {
@@ -29,12 +42,11 @@ function writeState(state) {
 
 function buildInitialState() {
   const startScore = Number.parseInt(els.startScoreSelect.value, 10);
-  const player1 = (els.player1Input.value || "Player 1").trim().slice(0, 18) || "Player 1";
-  const player2 = (els.player2Input.value || "Player 2").trim().slice(0, 18) || "Player 2";
+  const players = getPlayerNamesFromInputs();
 
   return {
     startScore,
-    players: [player1, player2],
+    players,
     scores: [startScore, startScore],
     wins: [0, 0],
     currentPlayer: selectedStarter,
@@ -47,8 +59,7 @@ function buildInitialState() {
 }
 
 function refreshStarterButtons() {
-  const p1 = (els.player1Input.value || "Player 1").trim().slice(0, 18) || "Player 1";
-  const p2 = (els.player2Input.value || "Player 2").trim().slice(0, 18) || "Player 2";
+  const [p1, p2] = getPlayerNamesFromInputs();
 
   els.starterP1Btn.textContent = p1;
   els.starterP2Btn.textContent = p2;

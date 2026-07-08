@@ -1,4 +1,17 @@
 const STORAGE_KEY = "dartsMatchState";
+const LIMITS = {
+  MAX_TURN_SCORE: 180,
+  MAX_DARTS_PER_TURN: 3,
+  CHECKOUT_MIN: 2,
+  CHECKOUT_MAX: 170,
+  CHECKOUT_ROUTE_SLOTS: 3,
+  RECENT_TURNS_VISIBLE: 10,
+};
+const TURN_DISPLAY_TEXT = {
+  LEG_DONE: "Leg done",
+  BUST: "Bust",
+  OUT: "Out",
+};
 
 function readState() {
   try {
@@ -82,6 +95,21 @@ function getActivePlayerName() {
   return state.players[state.currentPlayer];
 }
 
+function getCurrentPlayerScore() {
+  return state.scores[state.currentPlayer];
+}
+
+function buildLiveLeaveText(startRemaining, pending, remaining) {
+  if (pending > 0) {
+    return `${getActivePlayerName()} on ${startRemaining}. Entered ${pending}, left ${remaining}.`;
+  }
+  return `${getActivePlayerName()} to throw on ${remaining}.`;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
 function isStandardNumberSegment(segment) {
   const value = Number.parseInt(segment, 10);
   return Number.isInteger(value) && value >= 1 && value <= 20;
@@ -131,7 +159,7 @@ function renderHistory() {
     return;
   }
 
-  const recent = [...state.history].slice(-10).reverse();
+  const recent = [...state.history].slice(-LIMITS.RECENT_TURNS_VISIBLE).reverse();
   els.historyList.innerHTML = recent
     .map((turn) => {
       if (turn.win) {
@@ -147,77 +175,30 @@ function renderHistory() {
     .join("");
 }
 
+const PRO_CHECKOUT_LOOKUP = Object.freeze(
+  PRO_CHECKOUT_TABLE.reduce((acc, entry) => {
+    const routes = Array.isArray(entry.routes)
+      ? entry.routes
+          .filter((route) => Array.isArray(route) && route.length > 0)
+          .map((route) => route.join(" "))
+          .slice(0, LIMITS.CHECKOUT_ROUTE_SLOTS)
+      : [];
+
+    acc[entry.score] = routes;
+    return acc;
+  }, {})
+);
+
 function buildCheckoutRoutes(score) {
-  if (score < 2 || score > 170) return [];
-
-  const setupShots = [];
-  for (let n = 20; n >= 1; n -= 1) {
-    setupShots.push({ score: 3 * n, label: `T${n}` });
-  }
-  for (let n = 20; n >= 1; n -= 1) {
-    setupShots.push({ score: 2 * n, label: `D${n}` });
-  }
-  for (let n = 20; n >= 1; n -= 1) {
-    setupShots.push({ score: n, label: `S${n}` });
-  }
-  setupShots.push({ score: 25, label: "25" });
-  setupShots.push({ score: 50, label: "BULL" });
-
-  const finishShots = [];
-  for (let n = 20; n >= 1; n -= 1) {
-    finishShots.push({ score: 2 * n, label: `D${n}` });
-  }
-  finishShots.push({ score: 50, label: "BULL" });
-
-  const results = [];
-  const seen = new Set();
-
-  for (const z of finishShots) {
-    if (z.score === score) {
-      const key = z.label;
-      if (!seen.has(key)) {
-        seen.add(key);
-        results.push([z.label]);
-      }
-    }
-  }
-
-  for (const a of setupShots) {
-    for (const z of finishShots) {
-      if (a.score + z.score === score) {
-        const combo = [a.label, z.label];
-        const key = combo.join(" ");
-        if (!seen.has(key)) {
-          seen.add(key);
-          results.push(combo);
-        }
-      }
-    }
-  }
-
-  for (const a of setupShots) {
-    for (const b of setupShots) {
-      for (const z of finishShots) {
-        if (a.score + b.score + z.score === score) {
-          const combo = [a.label, b.label, z.label];
-          const key = combo.join(" ");
-          if (!seen.has(key)) {
-            seen.add(key);
-            results.push(combo);
-          }
-        }
-      }
-    }
-  }
-
-  return results.slice(0, 3).map((r) => r.join("  "));
+  if (score < LIMITS.CHECKOUT_MIN || score > LIMITS.CHECKOUT_MAX) return [];
+  return PRO_CHECKOUT_LOOKUP[score] || [];
 }
 
 function renderCheckoutPanel(liveText, routes = [], noteText = "") {
   els.checkoutLiveText.textContent = liveText;
   els.checkoutNoteText.textContent = noteText;
 
-  const fixedRouteSlots = [0, 1, 2].map((index) => {
+  const fixedRouteSlots = Array.from({ length: LIMITS.CHECKOUT_ROUTE_SLOTS }, (_, index) => {
     const route = routes[index];
     if (route) {
       return `<li><span>Path ${index + 1}</span><strong>${route}</strong></li>`;
@@ -239,23 +220,23 @@ function getPendingTurnScore() {
 }
 
 function getProvisionalRemaining() {
-  return state.scores[state.currentPlayer] - getPendingTurnScore();
+  return getCurrentPlayerScore() - getPendingTurnScore();
 }
 
 function updateTurnRemainingDisplay() {
   if (state.over) {
-    els.turnRemainingText.textContent = "Leg done";
+    els.turnRemainingText.textContent = TURN_DISPLAY_TEXT.LEG_DONE;
     return;
   }
 
   const remaining = getProvisionalRemaining();
   if (remaining < 0 || remaining === 1) {
-    els.turnRemainingText.textContent = "Bust";
+    els.turnRemainingText.textContent = TURN_DISPLAY_TEXT.BUST;
     return;
   }
 
   if (remaining === 0) {
-    els.turnRemainingText.textContent = "Out";
+    els.turnRemainingText.textContent = TURN_DISPLAY_TEXT.OUT;
     return;
   }
 
@@ -272,9 +253,10 @@ function renderCheckoutGuide() {
     return;
   }
 
-  const startRemaining = state.scores[state.currentPlayer];
+  const startRemaining = getCurrentPlayerScore();
   const pending = getPendingTurnScore();
   const remaining = startRemaining - pending;
+  const liveText = buildLiveLeaveText(startRemaining, pending, remaining);
 
   if (pending > 0 && (remaining < 0 || remaining === 1)) {
     renderCheckoutPanel(
@@ -294,54 +276,28 @@ function renderCheckoutGuide() {
     return;
   }
 
-  if (remaining > 170 || remaining < 2) {
-    if (pending > 0) {
-      renderCheckoutPanel(
-        `${getActivePlayerName()} on ${startRemaining}. Entered ${pending}, left ${remaining}.`,
-        [],
-        "No 3-dart finish available from this leave."
-      );
-    } else {
-      renderCheckoutPanel(
-        `${getActivePlayerName()} to throw on ${remaining}.`,
-        [],
-        "No 3-dart finish available yet."
-      );
-    }
+  if (remaining > LIMITS.CHECKOUT_MAX || remaining < LIMITS.CHECKOUT_MIN) {
+    const noteText = pending > 0
+      ? "No 3-dart finish available from this leave."
+      : "No 3-dart finish available yet.";
+    renderCheckoutPanel(liveText, [], noteText);
     return;
   }
 
   const routes = buildCheckoutRoutes(remaining);
   if (!routes.length) {
-    if (pending > 0) {
-      renderCheckoutPanel(
-        `${getActivePlayerName()} on ${startRemaining}. Entered ${pending}, left ${remaining}.`,
-        [],
-        "No valid 3-dart route ends on a double or bull from this leave."
-      );
-    } else {
-      renderCheckoutPanel(
-        `${getActivePlayerName()} to throw on ${remaining}.`,
-        [],
-        "No valid 3-dart route ends on a double or bull from this leave."
-      );
-    }
+    renderCheckoutPanel(
+      liveText,
+      [],
+      "No valid 3-dart route ends on a double or bull from this leave."
+    );
     return;
   }
 
-  if (pending > 0) {
-    renderCheckoutPanel(
-      `${getActivePlayerName()} on ${startRemaining}. Entered ${pending}, left ${remaining}.`,
-      routes,
-      "Three suggested checkout paths from the current leave."
-    );
-  } else {
-    renderCheckoutPanel(
-      `${getActivePlayerName()} to throw on ${remaining}.`,
-      routes,
-      "Three suggested checkout paths from current score."
-    );
-  }
+  const noteText = pending > 0
+    ? "Top ranked pro-style routes for the current leave."
+    : "Top ranked pro-style routes for current score.";
+  renderCheckoutPanel(liveText, routes, noteText);
 }
 
 function renderActivePlayerText() {
@@ -372,7 +328,7 @@ function renderMode() {
 }
 
 function updateTotalInput(value) {
-  const safe = Math.max(0, Math.min(180, value));
+  const safe = clamp(value, 0, LIMITS.MAX_TURN_SCORE);
   totalInput = String(safe);
   els.turnValue.textContent = totalInput;
   updateTurnRemainingDisplay();
@@ -441,7 +397,6 @@ function updateDartTurnDisplay() {
 
 function pushHistory(entry) {
   state.history.push(entry);
-  writeState(state);
 }
 
 function rotatePlayer() {
@@ -466,8 +421,8 @@ function setCurrentPlayer(index) {
 function getTurnPayload() {
   if (mode === "total") {
     const score = Number.parseInt(totalInput, 10);
-    if (!Number.isFinite(score) || score < 0 || score > 180) {
-      return { error: "Enter a valid total between 0 and 180." };
+    if (!Number.isFinite(score) || score < 0 || score > LIMITS.MAX_TURN_SCORE) {
+      return { error: `Enter a valid total between 0 and ${LIMITS.MAX_TURN_SCORE}.` };
     }
 
     return {
@@ -649,8 +604,8 @@ function handleTotalKey(key) {
 
   const candidate = totalInput === "0" ? key : `${totalInput}${key}`;
   const value = Number.parseInt(candidate, 10);
-  if (value > 180) {
-    setFeedback("Max turn score is 180.");
+  if (value > LIMITS.MAX_TURN_SCORE) {
+    setFeedback(`Max turn score is ${LIMITS.MAX_TURN_SCORE}.`);
     return;
   }
 
@@ -659,8 +614,8 @@ function handleTotalKey(key) {
 }
 
 function addDart() {
-  if (currentDarts.length >= 3) {
-    setFeedback("A turn can contain at most 3 darts.");
+  if (currentDarts.length >= LIMITS.MAX_DARTS_PER_TURN) {
+    setFeedback(`A turn can contain at most ${LIMITS.MAX_DARTS_PER_TURN} darts.`);
     return;
   }
 
@@ -702,73 +657,80 @@ function renderAll() {
   writeState(state);
 }
 
-els.modeSwitch.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button || !button.dataset.mode) return;
-  mode = button.dataset.mode;
-  clearFeedback();
-  renderMode();
-  if (mode === "total") {
-    els.turnValue.textContent = totalInput;
-    els.turnMetaText.hidden = true;
-  } else {
-    updateDartTurnDisplay();
-  }
-  updateUndoButtonState();
-});
-
-els.totalKeypad.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button) return;
-  handleTotalKey(button.dataset.key || "");
-});
-
-els.scoreboard.addEventListener("click", (event) => {
-  const card = event.target.closest(".player-card");
-  if (!card) return;
-  const index = Number.parseInt(card.dataset.playerIndex || "-1", 10);
-  setCurrentPlayer(index);
-});
-
-els.multiplierButtons.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button || button.disabled) {
-    if (button?.disabled) {
-      setFeedback("Double and triple apply only to 1-20.");
-    }
-    return;
-  }
-
-  dartMultiplier = Number.parseInt(button.dataset.mult || "1", 10);
-  updateDartPreview();
-  clearFeedback();
-});
-
-els.segmentGrid.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button) return;
-
-  dartSegment = button.dataset.segment || "20";
-  updateDartPreview();
-  addDart();
-});
-
-els.submitTurnBtn.addEventListener("click", submitTurn);
-els.undoBtn.addEventListener("click", undoTurn);
-els.nextLegBtn.addEventListener("click", startNextLeg);
-
-window.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    if (!state.over) {
-      submitTurn();
+function bindEvents() {
+  els.modeSwitch.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || !button.dataset.mode) return;
+    mode = button.dataset.mode;
+    clearFeedback();
+    renderMode();
+    if (mode === "total") {
+      els.turnValue.textContent = totalInput;
+      els.turnMetaText.hidden = true;
     } else {
-      startNextLeg();
+      updateDartTurnDisplay();
     }
-  }
-});
+    updateUndoButtonState();
+  });
 
-updateTotalInput(0);
-updateDartPreview();
-updateDartTurnDisplay();
-renderAll();
+  els.totalKeypad.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    handleTotalKey(button.dataset.key || "");
+  });
+
+  els.scoreboard.addEventListener("click", (event) => {
+    const card = event.target.closest(".player-card");
+    if (!card) return;
+    const index = Number.parseInt(card.dataset.playerIndex || "-1", 10);
+    setCurrentPlayer(index);
+  });
+
+  els.multiplierButtons.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) {
+      if (button?.disabled) {
+        setFeedback("Double and triple apply only to 1-20.");
+      }
+      return;
+    }
+
+    dartMultiplier = Number.parseInt(button.dataset.mult || "1", 10);
+    updateDartPreview();
+    clearFeedback();
+  });
+
+  els.segmentGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    dartSegment = button.dataset.segment || "20";
+    updateDartPreview();
+    addDart();
+  });
+
+  els.submitTurnBtn.addEventListener("click", submitTurn);
+  els.undoBtn.addEventListener("click", undoTurn);
+  els.nextLegBtn.addEventListener("click", startNextLeg);
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!state.over) {
+        submitTurn();
+      } else {
+        startNextLeg();
+      }
+    }
+  });
+}
+
+function init() {
+  bindEvents();
+  updateTotalInput(0);
+  updateDartPreview();
+  updateDartTurnDisplay();
+  renderAll();
+}
+
+init();
