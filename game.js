@@ -4,7 +4,7 @@ const LIMITS = {
   MAX_DARTS_PER_TURN: 3,
   CHECKOUT_MIN: 2,
   CHECKOUT_MAX: 170,
-  CHECKOUT_ROUTE_SLOTS: 3,
+  CHECKOUT_ROUTE_SLOTS: 1,
   RECENT_TURNS_VISIBLE: 10,
 };
 const TURN_DISPLAY_TEXT = {
@@ -63,7 +63,6 @@ const els = {
   checkoutRoutesList: document.getElementById("checkoutRoutesList"),
   checkoutNoteText: document.getElementById("checkoutNoteText"),
   undoBtn: document.getElementById("undoBtn"),
-  activePlayerText: document.getElementById("activePlayerText"),
   modeSwitch: document.getElementById("modeSwitch"),
   turnValue: document.getElementById("turnValue"),
   turnRemainingText: document.getElementById("turnRemainingText"),
@@ -133,13 +132,12 @@ function renderScoreboard() {
       const progress = ((state.startScore - score) / state.startScore) * 100;
       const safeProgress = Math.max(0, Math.min(100, progress));
       const active = index === state.currentPlayer && !state.over;
-      const turnFlag = active ? '<span class="turn-flag">Throwing</span>' : "";
 
       return `
         <article class="player-card ${active ? "active" : ""}" data-player-index="${index}">
           <div class="player-meta">
             <div class="player-name">${name}</div>
-            <div class="player-status">Legs won: ${wins}${turnFlag}</div>
+            <div class="player-status">Legs won: ${wins}</div>
           </div>
           <div class="player-score">${score}</div>
           <div class="progress-wrap" aria-hidden="true">
@@ -298,21 +296,6 @@ function renderCheckoutGuide() {
     ? "Top ranked pro-style routes for the current leave."
     : "Top ranked pro-style routes for current score.";
   renderCheckoutPanel(liveText, routes, noteText);
-}
-
-function renderActivePlayerText() {
-  if (state.over) {
-    const winner = state.lastWinner == null ? "Winner" : state.players[state.lastWinner];
-    els.activePlayerText.textContent = `${winner} won the leg.`;
-    return;
-  }
-
-  let text = `Turn now: ${getActivePlayerName()}`;
-  if (!state.history.length && state.currentPlayer === state.mugsAwayStarter) {
-    text += " (mugs away)";
-  }
-
-  els.activePlayerText.textContent = text;
 }
 
 function renderMode() {
@@ -648,7 +631,6 @@ function renderAll() {
   renderHistory();
   updateTurnRemainingDisplay();
   renderCheckoutGuide();
-  renderActivePlayerText();
   renderMode();
 
   updateUndoButtonState();

@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20260619-2" />
+    <link rel="stylesheet" href="styles.css?v=20260714-1" />
   </head>
   <body class="game-page">
     <div class="bg-orb orb-1" aria-hidden="true"></div>
@@ -37,8 +37,6 @@
           <h2 id="entry-title">Enter Score</h2>
           <button class="ghost" id="undoBtn" disabled>Undo</button>
         </div>
-
-        <p class="active-player" id="activePlayerText">TURN NOW · Player 1 to throw</p>
 
         <div class="mode-switch" id="modeSwitch">
           <button class="mode active" data-mode="total">Total</button>
@@ -120,17 +118,18 @@
       </section>
 
       <section class="history" aria-labelledby="history-title">
-        <h2 id="history-title">Recent Turns</h2>
-        <ul id="historyList"></ul>
-        <a class="ghost link-btn history-back" href="index.html">Back to Setup</a>
+        <details class="history-collapsible">
+          <summary id="history-title">Recent Turns</summary>
+          <ul id="historyList"></ul>
+        </details>
       </section>
 
       <a class="ghost link-btn quick-setup-link" href="index.html" aria-label="Back to setup">
-        Setup
+        Back to Setup
       </a>
     </main>
 
-    <script src="checkout-table.js"></script>
-    <script src="game.js"></script>
+    <script src="checkout-table.js?v=20260714-1"></script>
+    <script src="game.js?v=20260714-1"></script>
   </body>
 </html>

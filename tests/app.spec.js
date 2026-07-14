@@ -37,7 +37,7 @@ function stateWith(overrides) {
 test("setup starts match with selected starter", async ({ page }) => {
   await startMatch(page, { player1: "Sam", player2: "Fred", starter: 1, startScore: 301 });
 
-  await expect(page.locator("#activePlayerText")).toContainText("Fred");
+  await expect(page.locator(".player-card.active .player-name")).toContainText("Fred");
   await expect(page.locator(".player-card").first()).toContainText("Sam");
   await expect(page.locator(".player-card").nth(1)).toContainText("Fred");
 });
@@ -51,11 +51,11 @@ test("total mode submit and undo restores prior state", async ({ page }) => {
 
   await page.locator("#submitTurnBtn").click();
   await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("456");
-  await expect(page.locator("#activePlayerText")).toContainText("Player 2");
+  await expect(page.locator(".player-card.active .player-name")).toContainText("Player 2");
 
   await page.locator("#undoBtn").click();
   await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("501");
-  await expect(page.locator("#activePlayerText")).toContainText("Player 1");
+  await expect(page.locator(".player-card.active .player-name")).toContainText("Player 1");
 });
 
 test("dart mode undo removes one in-progress dart", async ({ page }) => {
@@ -74,12 +74,12 @@ test("dart mode undo removes one in-progress dart", async ({ page }) => {
   await expect(page.locator("#undoBtn")).toHaveText("Undo");
 });
 
-test("checkout panel keeps three path rows", async ({ page }) => {
+test("checkout panel keeps one path row", async ({ page }) => {
   await startMatch(page);
-  await expect(page.locator("#checkoutRoutesList li")).toHaveCount(3);
+  await expect(page.locator("#checkoutRoutesList li")).toHaveCount(1);
 });
 
-test("checkout guidance provides three concrete routes when available", async ({ page }) => {
+test("checkout guidance provides one concrete route when available", async ({ page }) => {
   await page.addInitScript((seed) => {
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ startScore: 501, scores: [158, 158], currentPlayer: 0 }));
@@ -89,7 +89,7 @@ test("checkout guidance provides three concrete routes when available", async ({
   const routeTexts = await page.locator("#checkoutRoutesList li strong").allTextContents();
   const concreteRoutes = routeTexts.filter((text) => text.trim() !== "--");
 
-  expect(concreteRoutes.length).toBe(3);
+  expect(concreteRoutes.length).toBe(1);
   expect(concreteRoutes[0]).toContain("T20");
 });
 
@@ -105,7 +105,7 @@ test("double-out is required for total finish", async ({ page }) => {
 
   await expect(page.locator("#feedbackText")).toContainText("Finishing dart must be a double or bull");
   await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("40");
-  await expect(page.locator("#activePlayerText")).toContainText("Player 2");
+  await expect(page.locator(".player-card.active .player-name")).toContainText("Player 2");
 });
 
 test("winner increments legs and next leg starts with loser", async ({ page }) => {
@@ -124,7 +124,7 @@ test("winner increments legs and next leg starts with loser", async ({ page }) =
   await expect(page.locator("#nextLegBtn")).toBeVisible();
 
   await page.locator("#nextLegBtn").click();
-  await expect(page.locator("#activePlayerText")).toContainText("Player 2");
+  await expect(page.locator(".player-card.active .player-name")).toContainText("Player 2");
   await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("501");
   await expect(page.locator(".player-card").nth(1).locator(".player-score")).toHaveText("501");
 });
