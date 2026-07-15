@@ -356,6 +356,13 @@ button {
   border: 0;
   min-height: 42px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  touch-action: manipulation;
+}
+
+a,
+summary,
+.player-card {
+  touch-action: manipulation;
 }
 
 button:active {
@@ -413,15 +420,15 @@ select:focus-visible {
 }
 
 .scoreboard {
-  padding: 8px;
+  padding: 6px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 4px;
 }
 
 .checkout {
-  padding: 9px 10px;
-  height: 108px;
+  padding: 7px 9px;
+  height: 92px;
   display: flex;
   flex-direction: column;
 }
@@ -454,22 +461,22 @@ select:focus-visible {
 }
 
 .checkout-routes {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .checkout-routes li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: #efe2cb;
   border: 1px solid #d3b591;
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 7px;
 }
 
 .checkout-routes li.route-empty {
@@ -510,6 +517,10 @@ select:focus-visible {
   -webkit-box-orient: vertical;
 }
 
+.checkout-note[hidden] {
+  display: none;
+}
+
 .entry h2,
 .history h2,
 .setup-panel h2 {
@@ -521,11 +532,11 @@ select:focus-visible {
 .player-card {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px;
+  gap: 4px;
   background: #f9f2e4;
   border: 1px solid #d5c1a0;
   border-radius: 8px;
-  padding: 8px;
+  padding: 6px;
   transition: transform 150ms ease, border-color 150ms ease;
   cursor: pointer;
   min-width: 0;
@@ -543,7 +554,7 @@ select:focus-visible {
 
 .player-meta {
   display: grid;
-  gap: 1px;
+  gap: 0;
 }
 
 .player-name {
@@ -580,30 +591,17 @@ select:focus-visible {
 
 .player-score {
   font-family: "Barlow Condensed", "Impact", sans-serif;
-  font-size: clamp(1.8rem, 8vw, 2.2rem);
+  font-size: clamp(1.6rem, 7vw, 2rem);
   font-weight: 800;
   line-height: 1;
   color: #f5ead3;
   background: linear-gradient(180deg, #3b2a1d, #2a1d14);
   border: 1px solid #4c3626;
   border-radius: 7px;
-  padding: 3px 8px 2px;
-  min-width: 72px;
+  padding: 2px 7px 1px;
+  min-width: 64px;
   text-align: right;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.progress-wrap {
-  grid-column: 1 / -1;
-  height: 8px;
-  border-radius: 999px;
-  background: #eadcc6;
-  overflow: hidden;
-}
-
-.progress {
-  height: 100%;
-  background: linear-gradient(90deg, #5e8b4b, #88ad6c);
 }
 
 .entry {
@@ -611,7 +609,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .entry-head {
@@ -719,8 +717,8 @@ select:focus-visible {
 }
 
 .keypad button {
-  min-height: 54px;
-  font-size: 1.06rem;
+  min-height: 60px;
+  font-size: 1.12rem;
 }
 
 .keypad button.muted {
@@ -728,24 +726,19 @@ select:focus-visible {
   color: #6c5a49;
 }
 
-.inline-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  background: #f4ead8;
-  border: 1px solid #d4be9f;
-  border-radius: 8px;
-  padding: 7px 9px;
-  color: #5a422d;
-}
-
-.inline-check input {
-  min-height: auto;
-}
-
+#totalEntryPanel,
 #dartEntryPanel {
   min-height: 0;
+  overflow: auto;
+}
+
+.entry-actions {
+  margin-top: auto;
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  background:
+    linear-gradient(180deg, rgba(245, 237, 223, 0), rgba(245, 237, 223, 0.96) 14px, rgba(245, 237, 223, 1));
 }
 
 .dart-compose {
@@ -782,7 +775,7 @@ select:focus-visible {
   border: 1px solid #cfb691;
   color: #573f2b;
   font-weight: 700;
-  min-height: 42px;
+  min-height: 46px;
 }
 
 .mult.active {
@@ -803,7 +796,7 @@ select:focus-visible {
 }
 
 .segment-grid button {
-  min-height: 46px;
+  min-height: 50px;
   background: #f6ebd8;
   color: #563f2b;
   border: 1px solid #d0b893;
@@ -821,38 +814,108 @@ select:focus-visible {
 
 .submit {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 0;
   font-size: 0.98rem;
 }
 
 .feedback {
   min-height: 1.1em;
-  margin: 6px 2px 0;
+  margin: 0 2px;
   color: var(--accent-strong);
   font-size: 0.84rem;
 }
 
 .history {
-  padding: 7px 8px;
+  --history-header-height: 42px;
+  --history-panel-height: min(44dvh, 300px);
+  padding: 0;
+  height: var(--history-header-height);
+  overflow: visible;
+  z-index: 9;
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+
+.game-shell .history::before {
+  display: none;
+}
+
+.history-shadow {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 0;
+  height: var(--history-header-height);
+  transform: translateY(-3px);
+  transition: transform 260ms cubic-bezier(0.2, 0.72, 0.2, 1), opacity 260ms ease,
+    height 260ms cubic-bezier(0.2, 0.72, 0.2, 1);
+  pointer-events: none;
+  z-index: 0;
+  background: rgba(10, 7, 5, 0.32);
+  opacity: 0.25;
+  filter: blur(11px);
+  box-shadow:
+    0 -10px 18px rgba(10, 7, 5, 0.36),
+    0 7px 12px rgba(10, 7, 5, 0.24);
+}
+
+.history-collapsible[open] + .history-shadow {
+  height: var(--history-panel-height);
+  transform: translateY(-7px);
+  opacity: 0.7;
 }
 
 .history-collapsible {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: block;
+  height: var(--history-panel-height);
+  transform: translateY(calc(var(--history-panel-height) - var(--history-header-height)));
+  transition: transform 260ms cubic-bezier(0.2, 0.72, 0.2, 1);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06)),
+    var(--card);
+  border: 1px solid rgba(85, 56, 33, 0.26);
+  clip-path: polygon(
+    0 var(--cut),
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.history-collapsible[open] {
+  transform: translateY(0);
 }
 
 .history-collapsible summary {
   list-style: none;
   cursor: pointer;
   margin: 0;
+  padding: 0 12px;
   font-family: "Barlow Condensed", "Impact", sans-serif;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   font-size: 0.9rem;
   font-weight: 700;
   color: #2a1d14;
-  min-height: 30px;
+  min-height: var(--history-header-height);
   display: flex;
   align-items: center;
+  border-bottom: 1px solid rgba(85, 56, 33, 0.2);
+  pointer-events: auto;
 }
 
 .history-collapsible summary::-webkit-details-marker {
@@ -868,71 +931,56 @@ select:focus-visible {
   color: #6f5740;
 }
 
-.history-collapsible[open] summary {
-  margin-bottom: 5px;
-}
-
 .history-collapsible[open] summary::after {
   content: "Collapse";
 }
 
 .history ul {
   margin: 0;
-  padding: 0;
+  padding: 10px 18px;
   list-style: none;
   display: grid;
-  gap: 5px;
-  max-height: 58px;
+  gap: 0;
+  max-height: calc(var(--history-panel-height) - var(--history-header-height));
   overflow: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms ease;
+  font-family: "American Typewriter", "Courier Prime", "Courier New", monospace;
+  font-weight: 400;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(145, 116, 80, 0.14) 1px, transparent 1.2px) 0 0 / 12px 12px,
+    repeating-linear-gradient(
+      to bottom,
+      rgba(146, 113, 74, 0.14) 0,
+      rgba(146, 113, 74, 0.14) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 28px
+    ),
+    #f3ebdc;
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 0 0 1px rgba(186, 153, 111, 0.62);
+}
+
+.history-collapsible[open] ul {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .history li {
-  background: #f7efde;
-  border: 1px solid #d8c3a4;
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 0.76rem;
-}
-
-.quick-setup-link {
-  position: fixed;
-  right: 10px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 0 11px;
-  font-family: "IBM Plex Mono", "Courier New", monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  color: #5a422b;
-  border: 1px solid rgba(177, 139, 84, 0.72);
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  background:
-    linear-gradient(180deg, rgba(193, 154, 94, 0.2) 0 1px, transparent 1px 100%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.14)),
-    #efe3cc;
-  box-shadow: 0 5px 10px rgba(15, 10, 7, 0.2);
-  clip-path: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px));
-  opacity: 0.86;
+  padding: 9px 14px 9px 24px;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  letter-spacing: 0.015em;
+  color: #47392b;
 }
 
-.quick-setup-link::before {
-  content: "<";
-  font-size: 0.76em;
-  line-height: 1;
-}
-
-.quick-setup-link:hover,
-.quick-setup-link:focus-visible {
-  opacity: 1;
-  box-shadow: 0 6px 12px rgba(15, 10, 7, 0.25);
+.history li strong {
+  font-weight: 500;
+  color: #443629;
 }
 
 .game-hero {
@@ -1027,12 +1075,15 @@ select:focus-visible {
   }
 
   .keypad button {
-    min-height: 42px;
+    min-height: 46px;
   }
 
-  .checkout,
-  .history {
+  .checkout {
     display: none;
+  }
+
+  .history {
+    display: block;
   }
 
   .segment-grid button {
@@ -1055,8 +1106,8 @@ select:focus-visible {
 
   .checkout {
     display: block;
-    padding: 6px 7px;
-    height: 96px;
+    padding: 5px 6px;
+    height: 84px;
   }
 
   .checkout h2 {
@@ -1068,12 +1119,12 @@ select:focus-visible {
   }
 
   .checkout-routes {
-    margin-top: 5px;
-    gap: 4px;
+    margin-top: 4px;
+    gap: 3px;
   }
 
   .checkout-routes li {
-    padding: 4px 6px;
+    padding: 3px 5px;
     border-radius: 7px;
   }
 
@@ -1116,13 +1167,9 @@ select:focus-visible {
     padding: 2px 6px 1px;
   }
 
-  .progress-wrap {
-    height: 7px;
-  }
-
   .entry {
     padding: 6px;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .entry h2 {
@@ -1168,15 +1215,8 @@ select:focus-visible {
   }
 
   .keypad button {
-    min-height: 42px;
-    font-size: 0.92rem;
-  }
-
-  .inline-check {
-    margin-top: 5px;
-    padding: 5px 7px;
-    font-size: 0.72rem;
-    gap: 7px;
+    min-height: 48px;
+    font-size: 0.98rem;
   }
 
   .dart-compose {
@@ -1200,42 +1240,37 @@ select:focus-visible {
   }
 
   .mult {
-    min-height: 38px;
-    font-size: 0.86rem;
+    min-height: 42px;
+    font-size: 0.9rem;
   }
 
   .segment-grid button {
-    min-height: 36px;
-    font-size: 0.84rem;
+    min-height: 40px;
+    font-size: 0.88rem;
   }
 
   .submit {
-    margin-top: 5px;
     min-height: 36px;
     font-size: 0.88rem;
   }
 
   .history {
-    padding: 6px;
+    padding: 0;
+    --history-header-height: 40px;
+    --history-panel-height: min(46dvh, 280px);
   }
 
   .history-collapsible summary {
     font-size: 0.8rem;
+    min-height: 40px;
+    padding: 0 10px;
   }
 
   .history li {
-    font-size: 0.7rem;
-    padding: 5px 7px;
+    font-size: 0.72rem;
+    padding: 7px 12px 7px 22px;
   }
 
-  .history-back {
-    min-height: 30px;
-    margin-top: 5px;
-    font-size: 0.72rem;
-    padding: 0 8px;
-    min-height: 30px;
-    padding: 0 9px;
-    font-size: 0.62rem;
 }
 
 @media (max-width: 390px) and (max-height: 700px) {
@@ -1255,22 +1290,14 @@ select:focus-visible {
   }
 
   .history {
-    display: none !important;
-  }
-
-  .quick-setup-link {
-    right: 6px;
-    bottom: max(6px, env(safe-area-inset-bottom));
-    min-height: 26px;
-    padding: 0 7px;
-    font-size: 0.56rem;
-    gap: 2px;
+    display: block;
+    --history-panel-height: min(48dvh, 250px);
   }
 
   .checkout {
     display: block;
-    padding: 5px 6px;
-    height: 88px;
+    padding: 4px 5px;
+    height: 78px;
   }
 
   .checkout h2 {
@@ -1328,13 +1355,9 @@ select:focus-visible {
     padding: 2px 5px 1px;
   }
 
-  .progress-wrap {
-    height: 6px;
-  }
-
   .entry {
     padding: 5px;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .entry-head .ghost {
@@ -1386,15 +1409,8 @@ select:focus-visible {
   .keypad button,
   .mult,
   .segment-grid button {
-    min-height: 32px;
-    font-size: 0.72rem;
-  }
-
-  .inline-check {
-    margin-top: 4px;
-    padding: 4px 6px;
-    font-size: 0.66rem;
-    gap: 6px;
+    min-height: 36px;
+    font-size: 0.78rem;
   }
 
   .dart-compose {
@@ -1412,7 +1428,6 @@ select:focus-visible {
   }
 
   .submit {
-    margin-top: 4px;
     min-height: 32px;
     font-size: 0.8rem;
     position: static;

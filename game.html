@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>Darts Scorer</title>
     <meta
       name="description"
@@ -14,7 +20,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20260714-1" />
+    <link rel="stylesheet" href="styles.css?v=20260716-4" />
   </head>
   <body class="game-page">
     <div class="bg-orb orb-1" aria-hidden="true"></div>
@@ -66,11 +72,6 @@
             <button data-key="0">0</button>
             <button data-key="back" class="muted">⌫</button>
           </div>
-
-          <label class="inline-check" id="finishCheckWrap" hidden>
-            <input type="checkbox" id="finishDoubleCheck" />
-            Last dart was double or bull
-          </label>
         </div>
 
         <div id="dartEntryPanel" hidden>
@@ -112,9 +113,11 @@
           </div>
         </div>
 
-        <button class="primary submit" id="submitTurnBtn">Submit Turn</button>
-        <button class="ghost submit" id="nextLegBtn" hidden>Start Next Leg</button>
-        <p class="feedback" id="feedbackText" role="status"></p>
+        <div class="entry-actions">
+          <button class="primary submit" id="submitTurnBtn">Submit Turn</button>
+          <button class="ghost submit" id="nextLegBtn" hidden>Start Next Leg</button>
+          <p class="feedback" id="feedbackText" role="status"></p>
+        </div>
       </section>
 
       <section class="history" aria-labelledby="history-title">
@@ -122,14 +125,11 @@
           <summary id="history-title">Recent Turns</summary>
           <ul id="historyList"></ul>
         </details>
+        <div class="history-shadow" aria-hidden="true"></div>
       </section>
-
-      <a class="ghost link-btn quick-setup-link" href="index.html" aria-label="Back to setup">
-        Back to Setup
-      </a>
     </main>
 
-    <script src="checkout-table.js?v=20260714-1"></script>
-    <script src="game.js?v=20260714-1"></script>
+    <script src="checkout-table.js?v=20260715-13"></script>
+    <script src="game.js?v=20260716-4"></script>
   </body>
 </html>

@@ -93,7 +93,7 @@ test("checkout guidance provides one concrete route when available", async ({ pa
   expect(concreteRoutes[0]).toContain("T20");
 });
 
-test("double-out is required for total finish", async ({ page }) => {
+test("exact total finish wins leg without extra confirmation", async ({ page }) => {
   await page.addInitScript((seed) => {
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ startScore: 40, scores: [40, 40] }));
@@ -103,9 +103,10 @@ test("double-out is required for total finish", async ({ page }) => {
   await page.locator("#totalKeypad button[data-key='0']").click();
   await page.locator("#submitTurnBtn").click();
 
-  await expect(page.locator("#feedbackText")).toContainText("Finishing dart must be a double or bull");
-  await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("40");
-  await expect(page.locator(".player-card.active .player-name")).toContainText("Player 2");
+  await expect(page.locator("#feedbackText")).toContainText("wins the leg");
+  await expect(page.locator(".player-card").first().locator(".player-score")).toHaveText("0");
+  await expect(page.locator(".player-card").first()).toContainText("Legs won: 1");
+  await expect(page.locator("#nextLegBtn")).toBeVisible();
 });
 
 test("winner increments legs and next leg starts with loser", async ({ page }) => {

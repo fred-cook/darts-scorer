@@ -70,8 +70,6 @@ const els = {
   totalEntryPanel: document.getElementById("totalEntryPanel"),
   dartEntryPanel: document.getElementById("dartEntryPanel"),
   totalKeypad: document.getElementById("totalKeypad"),
-  finishCheckWrap: document.getElementById("finishCheckWrap"),
-  finishDoubleCheck: document.getElementById("finishDoubleCheck"),
   multiplierButtons: document.getElementById("multiplierButtons"),
   segmentGrid: document.getElementById("segmentGrid"),
   dartPreview: document.getElementById("dartPreview"),
@@ -129,8 +127,6 @@ function renderScoreboard() {
     .map((name, index) => {
       const score = state.scores[index];
       const wins = state.wins[index] || 0;
-      const progress = ((state.startScore - score) / state.startScore) * 100;
-      const safeProgress = Math.max(0, Math.min(100, progress));
       const active = index === state.currentPlayer && !state.over;
 
       return `
@@ -140,9 +136,6 @@ function renderScoreboard() {
             <div class="player-status">Legs won: ${wins}</div>
           </div>
           <div class="player-score">${score}</div>
-          <div class="progress-wrap" aria-hidden="true">
-            <div class="progress" style="width: ${safeProgress.toFixed(2)}%"></div>
-          </div>
         </article>
       `;
     })
@@ -194,7 +187,9 @@ function buildCheckoutRoutes(score) {
 
 function renderCheckoutPanel(liveText, routes = [], noteText = "") {
   els.checkoutLiveText.textContent = liveText;
-  els.checkoutNoteText.textContent = noteText;
+  const hasNote = Boolean(noteText && noteText.trim());
+  els.checkoutNoteText.hidden = !hasNote;
+  els.checkoutNoteText.textContent = hasNote ? noteText : "";
 
   const fixedRouteSlots = Array.from({ length: LIMITS.CHECKOUT_ROUTE_SLOTS }, (_, index) => {
     const route = routes[index];
@@ -243,11 +238,7 @@ function updateTurnRemainingDisplay() {
 
 function renderCheckoutGuide() {
   if (state.over) {
-    renderCheckoutPanel(
-      "Leg finished",
-      [],
-      "Start next leg to see live checkout guidance for the new thrower."
-    );
+    renderCheckoutPanel("Leg finished", [], "");
     return;
   }
 
@@ -266,29 +257,25 @@ function renderCheckoutGuide() {
   }
 
   if (pending > 0 && remaining === 0) {
+    const finishNote = mode === "dart"
+      ? "Finishing dart must be a double or bull."
+      : "Exact out entered. Submit to win the leg.";
     renderCheckoutPanel(
       `${getActivePlayerName()} on ${startRemaining}. Entered ${pending}, out attempt.`,
       [],
-      "Finishing dart must be a double or bull."
+      finishNote
     );
     return;
   }
 
   if (remaining > LIMITS.CHECKOUT_MAX || remaining < LIMITS.CHECKOUT_MIN) {
-    const noteText = pending > 0
-      ? "No 3-dart finish available from this leave."
-      : "No 3-dart finish available yet.";
-    renderCheckoutPanel(liveText, [], noteText);
+    renderCheckoutPanel(liveText, [], "");
     return;
   }
 
   const routes = buildCheckoutRoutes(remaining);
   if (!routes.length) {
-    renderCheckoutPanel(
-      liveText,
-      [],
-      "No valid 3-dart route ends on a double or bull from this leave."
-    );
+    renderCheckoutPanel(liveText, [], "");
     return;
   }
 
@@ -316,14 +303,6 @@ function updateTotalInput(value) {
   els.turnValue.textContent = totalInput;
   updateTurnRemainingDisplay();
   renderCheckoutGuide();
-
-  if (!state.over) {
-    const remaining = state.scores[state.currentPlayer] - safe;
-    els.finishCheckWrap.hidden = remaining !== 0;
-    if (remaining !== 0) {
-      els.finishDoubleCheck.checked = false;
-    }
-  }
 }
 
 function updateMultiplierAvailability() {
@@ -410,8 +389,7 @@ function getTurnPayload() {
 
     return {
       score,
-      finishDouble: els.finishDoubleCheck.checked,
-      finishLabel: els.finishDoubleCheck.checked ? "double confirmed" : "not confirmed",
+      finishLabel: `Total ${score}`,
       detail: `Total ${score}`,
     };
   }
@@ -433,7 +411,6 @@ function getTurnPayload() {
 
 function resetTurnEntry() {
   totalInput = "0";
-  els.finishDoubleCheck.checked = false;
   currentDarts = [];
   dartSegment = "20";
   dartMultiplier = 1;
@@ -492,7 +469,7 @@ function submitTurn() {
     return;
   }
 
-  if (next === 0 && !payload.finishDouble) {
+  if (mode === "dart" && next === 0 && !payload.finishDouble) {
     pushHistory({ ...baseline, bust: true, win: false, next: previous });
     rotatePlayer();
     resetTurnEntry();
