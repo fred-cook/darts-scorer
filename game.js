@@ -185,11 +185,10 @@ function buildCheckoutRoutes(score) {
   return PRO_CHECKOUT_LOOKUP[score] || [];
 }
 
-function renderCheckoutPanel(liveText, routes = [], noteText = "") {
+function renderCheckoutPanel(liveText, routes = [], _noteText = "") {
   els.checkoutLiveText.textContent = liveText;
-  const hasNote = Boolean(noteText && noteText.trim());
-  els.checkoutNoteText.hidden = !hasNote;
-  els.checkoutNoteText.textContent = hasNote ? noteText : "";
+  els.checkoutNoteText.hidden = true;
+  els.checkoutNoteText.textContent = "";
 
   const fixedRouteSlots = Array.from({ length: LIMITS.CHECKOUT_ROUTE_SLOTS }, (_, index) => {
     const route = routes[index];
