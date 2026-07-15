@@ -751,6 +751,11 @@ select:focus-visible {
   overflow: hidden;
 }
 
+#totalEntryPanel {
+  overflow: visible;
+  padding-bottom: 6px;
+}
+
 #totalEntryPanel[hidden],
 #dartEntryPanel[hidden] {
   display: none;
@@ -758,6 +763,13 @@ select:focus-visible {
 
 #totalEntryPanel .keypad {
   flex: 1 1 auto;
+  padding-bottom: 2px;
+}
+
+.keypad button[data-key="back"] {
+  font-size: 1.34rem;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .entry-actions {
@@ -765,7 +777,7 @@ select:focus-visible {
   flex-shrink: 0;
   display: grid;
   gap: 6px;
-  padding-top: 6px;
+  padding-top: 7px;
   background:
     linear-gradient(180deg, rgba(245, 237, 223, 0), rgba(245, 237, 223, 0.96) 14px, rgba(245, 237, 223, 1));
 }
@@ -1249,6 +1261,10 @@ select:focus-visible {
     font-size: 0.98rem;
   }
 
+  .keypad button[data-key="back"] {
+    font-size: 1.16rem;
+  }
+
   .dart-compose {
     margin-top: 4px;
     padding: 6px;
@@ -1436,6 +1452,10 @@ select:focus-visible {
     min-height: 0;
     height: 100%;
     font-size: 0.78rem;
+  }
+
+  .keypad button[data-key="back"] {
+    font-size: 1.02rem;
   }
 
   .dart-compose {
