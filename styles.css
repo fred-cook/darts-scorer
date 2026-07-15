@@ -44,9 +44,14 @@ body {
 }
 
 .game-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   overflow-x: clip;
-  overflow-y: auto;
-  overscroll-behavior-x: none;
+  overflow-y: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
 }
 
@@ -89,6 +94,8 @@ body {
   padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   max-width: 560px;
   width: 100%;
+  height: 100%;
+  min-height: 100%;
   margin: 0 auto;
 }
 
@@ -614,6 +621,7 @@ select:focus-visible {
   padding: 9px;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
 }
@@ -718,12 +726,15 @@ select:focus-visible {
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin-top: 7px;
+  height: 100%;
 }
 
 .keypad button {
-  min-height: 60px;
+  min-height: 0;
+  height: 100%;
   font-size: 1.12rem;
 }
 
@@ -734,12 +745,24 @@ select:focus-visible {
 
 #totalEntryPanel,
 #dartEntryPanel {
+  flex: 1 1 auto;
+  display: flex;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
+}
+
+#totalEntryPanel[hidden],
+#dartEntryPanel[hidden] {
+  display: none;
+}
+
+#totalEntryPanel .keypad {
+  flex: 1 1 auto;
 }
 
 .entry-actions {
   margin-top: auto;
+  flex-shrink: 0;
   display: grid;
   gap: 6px;
   padding-top: 6px;
@@ -748,11 +771,16 @@ select:focus-visible {
 }
 
 .dart-compose {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   margin-top: 7px;
   border: 1px solid #d0b48d;
   border-radius: 9px;
   background: #f8efde;
   padding: 8px;
+  overflow: hidden;
 }
 
 .dart-label {
@@ -797,12 +825,15 @@ select:focus-visible {
 .segment-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 6px;
   margin-top: 6px;
+  min-height: 0;
 }
 
 .segment-grid button {
-  min-height: 50px;
+  min-height: 0;
+  height: 100%;
   background: #f6ebd8;
   color: #563f2b;
   border: 1px solid #d0b893;
@@ -1081,7 +1112,7 @@ select:focus-visible {
   }
 
   .keypad button {
-    min-height: 46px;
+    min-height: 0;
   }
 
   .checkout {
@@ -1093,7 +1124,7 @@ select:focus-visible {
   }
 
   .segment-grid button {
-    min-height: 36px;
+    min-height: 0;
   }
 }
 
@@ -1214,7 +1245,7 @@ select:focus-visible {
   }
 
   .keypad button {
-    min-height: 48px;
+    min-height: 0;
     font-size: 0.98rem;
   }
 
@@ -1239,12 +1270,13 @@ select:focus-visible {
   }
 
   .mult {
-    min-height: 42px;
+    min-height: 0;
+    height: 100%;
     font-size: 0.9rem;
   }
 
   .segment-grid button {
-    min-height: 40px;
+    min-height: 0;
     font-size: 0.88rem;
   }
 
@@ -1401,7 +1433,8 @@ select:focus-visible {
   .keypad button,
   .mult,
   .segment-grid button {
-    min-height: 36px;
+    min-height: 0;
+    height: 100%;
     font-size: 0.78rem;
   }
 

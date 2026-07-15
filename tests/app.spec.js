@@ -74,6 +74,21 @@ test("dart mode undo removes one in-progress dart", async ({ page }) => {
   await expect(page.locator("#undoBtn")).toHaveText("Undo");
 });
 
+test("mode switch shows only one entry panel", async ({ page }) => {
+  await startMatch(page);
+
+  await expect(page.locator("#totalEntryPanel")).toBeVisible();
+  await expect(page.locator("#dartEntryPanel")).toBeHidden();
+
+  await page.locator(".mode[data-mode='dart']").click();
+  await expect(page.locator("#dartEntryPanel")).toBeVisible();
+  await expect(page.locator("#totalEntryPanel")).toBeHidden();
+
+  await page.locator(".mode[data-mode='total']").click();
+  await expect(page.locator("#totalEntryPanel")).toBeVisible();
+  await expect(page.locator("#dartEntryPanel")).toBeHidden();
+});
+
 test("checkout panel keeps one path row", async ({ page }) => {
   await startMatch(page);
   await expect(page.locator("#checkoutRoutesList li")).toHaveCount(1);
