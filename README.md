@@ -16,7 +16,7 @@ Start a match or choose **Resume Current Match** to continue from the last submi
 
 - Two-page flow:
   - setup page for player names and starting score
-  - game page for scoring and match play
+  - scorer page for scoring and match play
 - Two-player X01 match with legs won tracking
 - Double-out checkout required to win a leg (bull counts as double)
 - Two score entry styles:
@@ -33,10 +33,10 @@ Start a match or choose **Resume Current Match** to continue from the last submi
 ## Files
 
 - index.html (setup page)
-- game.html (scoring page)
+- scorer.html (scoring page)
 - styles.css
 - setup.js
-- game.js
+- scorer.js
 
 ## Run locally
 
@@ -87,7 +87,7 @@ Triggers:
 
 ## Host on your server
 
-Serve both HTML pages, the stylesheet, all top-level JavaScript files, the web manifest and both PNG icons together in one directory over HTTPS. Subdirectories work too. Localhost is sufficient for development.
+Serve all HTML files (including the legacy bookmark redirect), the stylesheet, all top-level JavaScript files, the web manifest and both PNG icons together in one directory over HTTPS. Subdirectories work too. Localhost is sufficient for development.
 
 Before publishing changes to cached files, bump the cache version in `sw.js` and update its file list if needed. The browser downloads the new cache on an online visit. Close all scorer windows and reopen to use the update. Saved matches use the same local storage key across updates.
 

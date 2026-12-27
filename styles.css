@@ -43,7 +43,7 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-.game-page {
+.scorer-page {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -55,7 +55,7 @@ body {
   touch-action: manipulation;
 }
 
-.game-page * {
+.scorer-page * {
   touch-action: manipulation;
 }
 
@@ -99,7 +99,7 @@ body {
   margin: 0 auto;
 }
 
-.game-shell > section {
+.scorer-shell > section {
   max-width: 100%;
 }
 
@@ -107,7 +107,7 @@ body {
   max-width: 500px;
 }
 
-.game-shell {
+.scorer-shell {
   height: 100dvh;
   padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
     max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
@@ -239,7 +239,7 @@ section {
   overflow: hidden;
 }
 
-.game-shell section::before {
+.scorer-shell section::before {
   content: "";
   position: absolute;
   left: 0;
@@ -257,9 +257,9 @@ section {
   margin-top: 10px;
 }
 
-.game-shell .scoreboard,
-.game-shell .entry,
-.game-shell .history {
+.scorer-shell .scoreboard,
+.scorer-shell .entry,
+.scorer-shell .history {
   margin-top: 0;
 }
 
@@ -444,7 +444,7 @@ select:focus-visible {
   clip-path: none;
 }
 
-.game-shell .history::before {
+.scorer-shell .history::before {
   display: none;
 }
 
@@ -623,12 +623,12 @@ select:focus-visible {
 }
 
 .setup-panel button,
-.game-shell button {
+.scorer-shell button {
   min-height: 48px;
   overflow-wrap: anywhere;
 }
 
-.game-shell {
+.scorer-shell {
   --gap: clamp(4px, 0.7dvh, 8px);
   --cut: 7px;
 }
@@ -817,7 +817,7 @@ select:focus-visible {
     padding-block: 2px;
   }
 
-  .game-shell {
+  .scorer-shell {
     --gap: 3px;
   }
 

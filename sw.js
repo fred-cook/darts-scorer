@@ -1,8 +1,8 @@
 // Bump the version when publishing changes to any cached file.
 const prefix = `darts-scorer:${self.registration.scope}:`;
-const cacheName = prefix + "v1";
+const cacheName = prefix + "v2";
 const files = [
-  "index.html", "game.html", "styles.css", "setup.js", "game.js",
+  "index.html", "scorer.html", "game.html", "styles.css", "setup.js", "scorer.js",
   "checkout-table.js", "offline.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
 ];

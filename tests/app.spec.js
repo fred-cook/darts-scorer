@@ -15,7 +15,7 @@ async function startMatch(page, options = {}) {
     await page.locator(`#starterButtons button[data-player-index=\"${options.starter}\"]`).click();
   }
   await page.locator("#startMatchBtn").click();
-  await expect(page).toHaveURL(/\/game\.html/);
+  await expect(page).toHaveURL(/\/scorer\.html/);
 }
 
 function stateWith(overrides) {
@@ -99,7 +99,7 @@ test("checkout guidance provides one concrete route when available", async ({ pa
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ startScore: 501, scores: [158, 158], currentPlayer: 0 }));
 
-  await page.goto("/game.html");
+  await page.goto("/scorer.html");
 
   const routeTexts = await page.locator("#checkoutRoutesList li strong").allTextContents();
   const concreteRoutes = routeTexts.filter((text) => text.trim() !== "--");
@@ -113,7 +113,7 @@ test("exact total finish wins leg without extra confirmation", async ({ page }) 
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ startScore: 40, scores: [40, 40] }));
 
-  await page.goto("/game.html");
+  await page.goto("/scorer.html");
   await page.locator("#totalKeypad button[data-key='4']").click();
   await page.locator("#totalKeypad button[data-key='0']").click();
   await page.locator("#submitTurnBtn").click();
@@ -129,7 +129,7 @@ test("winner increments legs and next leg starts with loser", async ({ page }) =
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ startScore: 501, scores: [32, 40], currentPlayer: 0, legStarter: 0 }));
 
-  await page.goto("/game.html");
+  await page.goto("/scorer.html");
   await page.locator(".mode[data-mode='dart']").click();
   await page.locator("#multiplierButtons button[data-mult='2']").click();
   await page.locator("#segmentGrid button[data-segment='16']").click();
@@ -161,6 +161,9 @@ test("setup alone prepares offline scoring and resume", async ({ page, context }
   await offline.locator("#resumeMatchBtn").click();
   await expect(offline.locator(".player-score").first()).toHaveText("441");
   await offline.locator("#undoBtn").click();
+  await expect(offline.locator(".player-score").first()).toHaveText("501");
+  await offline.goto("/game.html");
+  await expect(offline).toHaveURL(/\/scorer\.html$/);
   await expect(offline.locator(".player-score").first()).toHaveText("501");
 });
 
@@ -219,7 +222,7 @@ test("a bust on one keeps the score and rotates the player", async ({ page }) =>
   await page.addInitScript((seed) => {
     localStorage.setItem("dartsMatchState", JSON.stringify(seed));
   }, stateWith({ scores: [21, 40] }));
-  await page.goto("/game.html");
+  await page.goto("/scorer.html");
   await page.locator('[data-key="2"]').click();
   await page.locator('[data-key="0"]').click();
   await expect(page.locator("#turnRemainingText")).toHaveText("Bust");
