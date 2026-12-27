@@ -1,6 +1,6 @@
 // Bump the version when publishing changes to any cached file.
 const prefix = `darts-scorer:${self.registration.scope}:`;
-const cacheName = prefix + "v3";
+const cacheName = prefix + "v4";
 const files = [
   "index.html", "scorer.html", "game.html", "styles.css", "setup.js", "scorer.js",
   "checkout-table.js", "offline.js", "manifest.webmanifest",
@@ -8,9 +8,12 @@ const files = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) =>
-    cache.addAll(files.map((file) => new Request(file, { cache: "reload" })))
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(files.map((file) => new Request(file, { cache: "reload" })));
+    // Switch only after the full release is available, even with an old tab open.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
