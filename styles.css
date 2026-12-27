@@ -1,4 +1,47 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 :root {
+  --display-font: "Barlow Condensed", "Impact", sans-serif;
   --bg: #0f1c17;
   --card: #f5eddf;
   --text: #201b15;
@@ -40,7 +83,7 @@ body {
   background-size: 8px 8px, 8px 8px;
   background-position: 0 0, 4px 4px;
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
 }
 
 .scorer-page {
@@ -194,7 +237,8 @@ body {
 
 .hero h1 {
   margin: 6px 0 0;
-  font-family: ui-monospace, monospace;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-weight: 600;
   letter-spacing: 0.02em;
   font-size: clamp(2rem, 8vw, 2.7rem);
   line-height: 1.02;
@@ -280,6 +324,12 @@ section {
   font-size: 0.94rem;
   padding: 12px 14px;
   text-align: left;
+}
+
+.setup-panel h2 {
+  font-family: var(--display-font);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .setup-panel {
@@ -469,7 +519,7 @@ select:focus-visible {
   cursor: pointer;
   margin: 0;
   padding: 0 12px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--display-font);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   font-size: 0.9rem;
@@ -612,7 +662,7 @@ select:focus-visible {
 
 .scorer-shell {
   --gap: clamp(4px, 0.7dvh, 8px);
-  --cut: 7px;
+  --cut: clamp(8px, 1.4dvh, 12px);
 }
 
 .scoreboard,
@@ -620,8 +670,10 @@ select:focus-visible {
   display: grid;
   padding: var(--gap);
   gap: var(--gap);
-  overflow: visible;
-  clip-path: none;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(145, 116, 80, 0.15) 1px, transparent 1.2px) 0 0 / 12px 12px,
+    linear-gradient(160deg, #faf4e9, #f1e5cf);
+  border-color: #c3a273;
 }
 
 .scoreboard {
@@ -631,15 +683,16 @@ select:focus-visible {
 .player-card {
   padding: 4px;
   text-align: center;
-  background: #eadcc5;
+  background: #f9f2e4;
+  box-shadow: inset 0 0 0 1px #d5c1a0;
   border-radius: 7px;
   cursor: pointer;
 }
 
 .player-card.active {
-  color: white;
-  background: #185540;
-  box-shadow: inset 0 0 0 2px #daa950;
+  background: linear-gradient(160deg, #fff, #f9f2e4);
+  color: #6b2f27;
+  box-shadow: inset 0 0 0 2px #6b2f27, 0 0 0 1px #6b2f27;
 }
 
 .player-name {
@@ -653,7 +706,7 @@ select:focus-visible {
 
 .active .player-name::before {
   content: "▶ ";
-  color: #ffda88;
+  color: #6b2f27;
   font-size: 0.8em;
 }
 
@@ -663,7 +716,10 @@ select:focus-visible {
 }
 
 .player-score {
-  font: 800 clamp(40px, 7.6dvh, 76px)/1 system-ui, sans-serif;
+  background: linear-gradient(180deg, #3b2a1d, #2a1d14);
+  color: #f5ead3;
+  border-radius: 5px;
+  font: 800 clamp(40px, 7.6dvh, 76px)/1 var(--display-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -681,9 +737,10 @@ select:focus-visible {
 }
 
 .entry button {
-  background: #f4e7d0;
-  color: #39271a;
-  border: 1px solid #c5a47b;
+  background: #f6ecda;
+  color: #4f3824;
+  border: 1px solid #cfb796;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(160, 124, 77, 0.28);
   padding: 0 2px;
   font-weight: 700;
   cursor: pointer;
@@ -695,8 +752,8 @@ select:focus-visible {
 }
 
 .entry button.active {
-  background: #205741;
-  border-color: #164330;
+  background: #6b2f27;
+  border-color: #6b2f27;
   color: white;
 }
 
@@ -717,6 +774,9 @@ select:focus-visible {
 }
 
 .turn-value {
+  font-family: var(--display-font);
+  font-weight: 800;
+  line-height: 1;
   font-size: clamp(30px, 5dvh, 42px);
 }
 

@@ -1,10 +1,16 @@
 // Bump the version when publishing changes to any cached file.
 const prefix = `darts-scorer:${self.registration.scope}:`;
-const cacheName = prefix + "v4";
+const cacheName = prefix + "v5";
 const files = [
   "index.html", "scorer.html", "game.html", "styles.css", "setup.js", "scorer.js",
   "checkout-table.js", "offline.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
+  "fonts/ibm-plex-sans-latin-500-normal.woff2",
+  "fonts/ibm-plex-sans-latin-600-normal.woff2",
+  "fonts/ibm-plex-sans-latin-700-normal.woff2",
+  "fonts/ibm-plex-mono-latin-600-normal.woff2",
+  "fonts/barlow-condensed-latin-700-normal.woff2",
+  "fonts/barlow-condensed-latin-800-normal.woff2",
 ];
 
 self.addEventListener("install", (event) => {
