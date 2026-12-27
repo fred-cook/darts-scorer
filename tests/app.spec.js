@@ -160,7 +160,12 @@ test("setup alone prepares offline scoring and resume", async ({ page, context }
   await offline.goto("/");
   await offline.locator("#resumeMatchBtn").click();
   await expect(offline.locator(".player-score").first()).toHaveText("441");
+  await expect(offline.locator("#lastResult")).toContainText("60");
+  await offline.locator("#history-title").click();
+  await expect(offline.locator("#historyList")).toContainText("501 → 441");
+  await offline.locator("#history-title").click();
   await offline.locator("#undoBtn").click();
+  await expect(offline.locator("#lastResult")).toHaveText("");
   await expect(offline.locator(".player-score").first()).toHaveText("501");
   await offline.goto("/game.html");
   await expect(offline).toHaveURL(/\/scorer\.html$/);
