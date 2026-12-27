@@ -190,9 +190,44 @@ test.describe("phone controls", () => {
           return problems;
         });
         expect(issues).toEqual([]);
+        const layout = () => page.evaluate(() => ({
+          overflow: document.body.scrollHeight - document.body.clientHeight,
+          keys: Array.from(document.querySelectorAll(".entry button"), (button) => {
+            const { x, y, width, height } = button.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
+        }));
+        const initial = await layout();
+        expect(initial.overflow).toBe(0);
+        await page.locator("#history-title").tap();
+        await expect(page.locator("#historyList")).toBeVisible();
+        expect(await layout()).toEqual(initial);
+        await page.locator("#history-title").tap();
+        await expect(page.locator("#historyList")).toBeHidden();
+        expect(await layout()).toEqual(initial);
       }
     });
   }
+
+  test("history previews the last turn and absorbs outside taps", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await startMatch(page, { player1: "WWWWWWWWWWWWWWWWWW", starter: 0 });
+    const key = page.locator('[data-key="6"]');
+    const before = await key.boundingBox();
+    await key.tap();
+    await page.locator("#submitTurnBtn").tap();
+    await expect(page.locator("#lastResult")).toContainText("6");
+    expect(await key.boundingBox()).toEqual(before);
+    await page.locator("#history-title").tap();
+    await expect(page.locator("#historyList")).toContainText("501 → 495");
+    expect(await key.boundingBox()).toEqual(before);
+    await page.touchscreen.tap(before.x + 10, before.y + 10);
+    await expect(page.locator("#historyList")).toBeHidden();
+    await expect(page.locator("#turnValue")).toHaveText("0");
+    await page.locator("#undoBtn").tap();
+    await expect(page.locator(".history-preview")).toHaveText("");
+    expect(await key.boundingBox()).toEqual(before);
+  });
 
   test("corner taps register once and checkout and feedback leave keys in place", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });

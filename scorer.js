@@ -73,6 +73,9 @@ const els = {
   submitTurnBtn: document.getElementById("submitTurnBtn"),
   nextLegBtn: document.getElementById("nextLegBtn"),
   feedbackText: document.getElementById("feedbackText"),
+  historyPanel: document.querySelector(".history-collapsible"),
+  lastPlayer: document.getElementById("lastPlayer"),
+  lastResult: document.getElementById("lastResult"),
   historyList: document.getElementById("historyList"),
 };
 
@@ -130,26 +133,34 @@ function renderScoreboard() {
   els.scoreboard.innerHTML = cards;
 }
 
+function turnResult(turn) {
+  if (turn.win) return `Out ${turn.score}`;
+  if (turn.bust) return `Bust (${turn.score})`;
+  return String(turn.score);
+}
+
 function renderHistory() {
-  if (!state.history.length) {
+  const recent = state.history.slice(-LIMITS.RECENT_TURNS_VISIBLE).reverse();
+  const last = recent[0];
+  els.lastPlayer.textContent = last?.player ?? "";
+  els.lastResult.textContent = last ? ` · ${turnResult(last)}` : "";
+
+  if (!last) {
     els.historyList.innerHTML = "<li>No turns yet.</li>";
     return;
   }
 
-  const recent = [...state.history].slice(-LIMITS.RECENT_TURNS_VISIBLE).reverse();
-  els.historyList.innerHTML = recent
-    .map((turn) => {
-      if (turn.win) {
-        return `<li><strong>${turn.player}</strong> checked out with <strong>${turn.score}</strong> (${turn.finishLabel})</li>`;
-      }
-
-      if (turn.bust) {
-        return `<li><strong>${turn.player}</strong> bust (${turn.score}), remains on ${turn.previous}</li>`;
-      }
-
-      return `<li><strong>${turn.player}</strong> ${turn.previous} -> ${turn.next} (${turn.score})</li>`;
-    })
-    .join("");
+  els.historyList.replaceChildren(...recent.map((turn) => {
+    const row = document.createElement("li");
+    const player = document.createElement("strong");
+    const result = document.createElement("strong");
+    const remaining = document.createElement("span");
+    player.textContent = turn.player;
+    result.textContent = turnResult(turn);
+    remaining.textContent = turn.win ? turn.finishLabel : `${turn.previous} → ${turn.next}`;
+    row.append(player, result, remaining);
+    return row;
+  }));
 }
 
 const PRO_CHECKOUT_LOOKUP = Object.freeze(
@@ -542,6 +553,14 @@ function renderAll() {
 }
 
 function bindEvents() {
+  document.querySelector(".history-backdrop").addEventListener("click", () => {
+    els.historyPanel.open = false;
+  });
+  els.historyPanel.addEventListener("toggle", () => {
+    els.historyList.scrollTop = 0;
+  });
+
+
   els.modeSwitch.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || !button.dataset.mode) return;
@@ -598,6 +617,10 @@ function bindEvents() {
   els.nextLegBtn.addEventListener("click", startNextLeg);
 
   window.addEventListener("keydown", (event) => {
+    if (els.historyPanel.open || els.historyPanel.contains(event.target)) {
+      if (event.key === "Escape") els.historyPanel.open = false;
+      return;
+    }
     if (event.key === "Enter") {
       event.preventDefault();
       if (!state.over) {
